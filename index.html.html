@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Pendataan Peserta Al Khusna</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --surface: #ffffff;
+      --surface-soft: #eef3fa;
+      --text: #162033;
+      --muted: #5b687c;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #e6f4f1;
+      --accent: #2563eb;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --border: #dce4ef;
+      --radius: 16px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(160deg, #edf3fa 0%, #f7f9fc 60%, #e8f3f1 100%);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; }
+    .topbar, .door-switch, .card, .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .topbar {
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 46px; height: 46px; border-radius: 13px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff; display: grid; place-items: center; font-size: 20px;
+    }
+    .brand h1 { font-size: 1.18rem; font-weight: 700; }
+    .brand p { font-size: 0.85rem; color: var(--muted); }
+
+    .sync-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.78rem; font-weight: 700; padding: 6px 11px;
+      border-radius: 999px; background: var(--primary-light); color: var(--primary-dark);
+    }
+    .sync-pill.warn { background: var(--warning-bg); color: var(--warning); }
+
+    .door-switch {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+      padding: 8px; margin-bottom: 16px;
+    }
+    .door-btn {
+      border: none; background: transparent; padding: 13px 14px;
+      border-radius: 12px; cursor: pointer; font-weight: 700; font-size: 0.94rem;
+      color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .door-btn.active { background: var(--primary); color: #fff; }
+    .door-btn.admin-btn.active { background: var(--accent); color: #fff; }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .card { padding: 20px; margin-bottom: 16px; }
+    .card-header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+    }
+    .card-title { font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .step-badge {
+      background: var(--primary-light); color: var(--primary-dark);
+      font-size: 0.76rem; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 0.86rem; font-weight: 600; }
+    .hint { font-size: 0.78rem; color: var(--muted); }
+
+    input, select {
+      width: 100%; padding: 11px 13px; border: 1px solid #cbd5e1;
+      border-radius: 10px; font-size: 0.92rem; font-family: inherit; background: #fff;
+    }
+    input:focus, select:focus {
+      outline: none; border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    .summary-strip {
+      margin-top: 12px; background: var(--surface-soft); border-radius: 11px;
+      padding: 11px 14px; display: flex; flex-wrap: wrap; justify-content: space-between;
+      gap: 8px; font-size: 0.88rem;
+    }
+    .summary-strip strong { color: var(--primary-dark); }
+
+    .conditional-box {
+      margin-top: 12px; padding: 14px; border-radius: 12px;
+      background: #f8fafc; border: 1px dashed #94a3b8; display: none;
+    }
+    .conditional-box.show { display: block; }
+
+    .lodging-banner {
+      margin-top: 12px; padding: 13px 15px; border-radius: 12px;
+      background: var(--primary-light); border: 1px solid #99f6e4;
+      color: var(--primary-dark); display: none;
+    }
+    .lodging-banner.show { display: block; }
+
+    .btn {
+      border: none; border-radius: 10px; padding: 10px 15px;
+      font-size: 0.88rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-soft { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
+    .btn-sm { padding: 7px 10px; font-size: 0.78rem; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
+    .stat-card { padding: 14px; }
+    .stat-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .stat-value { font-size: 1.45rem; font-weight: 800; margin: 4px 0; }
+    .stat-sub { font-size: 0.75rem; color: var(--muted); }
+
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .filter-bar input, .filter-bar select { width: auto; min-width: 190px; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+    th { background: #f8fafc; font-weight: 700; white-space: nowrap; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+    }
+    .badge-ok { background: var(--success-bg); color: var(--success); }
+    .badge-wait { background: var(--warning-bg); color: var(--warning); }
+    .badge-no { background: #f1f5f9; color: #475569; }
+
+    .toast {
+      position: fixed; bottom: 18px; right: 18px; background: #0f172a; color: #fff;
+      padding: 12px 16px; border-radius: 12px; font-size: 0.86rem; font-weight: 600;
+      opacity: 0; transform: translateY(10px); transition: all 0.2s ease; pointer-events: none; z-index: 999;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 960px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .grid-2, .grid-4, .stats-grid, .door-switch { grid-template-columns: 1fr; }
+      .filter-bar input, .filter-bar select { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon"><i class="fa-solid fa-mosque"></i></div>
+        <div>
+          <h1>Pendataan Peserta Al Khusna</h1>
+          <p>2 Pintu Realtime • Perwakilan &amp; Penetapan Penginapan Admin</p>
+        </div>
+      </div>
+      <div class="sync-bar">
+        <span id="syncPill" class="sync-pill"><i class="fa-solid fa-circle-dot"></i> Siap</span>
+        <button type="button" class="btn btn-soft btn-sm" onclick="fetchFromCloud(true)">
+          <i class="fa-solid fa-rotate"></i> Muat Ulang
+        </button>
+      </div>
+    </header>
+
+    <div class="door-switch">
+      <button type="button" id="btnDoorPerwakilan" class="door-btn active" onclick="switchDoor('perwakilan')">
+        <i class="fa-solid fa-user-pen"></i> Pintu 1: Form Perwakilan
+      </button>
+      <button type="button" id="btnDoorAdmin" class="door-btn admin-btn" onclick="switchDoor('admin')">
+        <i class="fa-solid fa-user-shield"></i> Pintu 2: Admin &amp; Penginapan
+      </button>
+    </div>
+
+    <section id="panel-perwakilan" class="panel active">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fa-solid fa-pen-to-square"></i> Pilih Perwakilan (Isi Baru / Perbarui Data)</div>
+          <button type="button" class="btn btn-soft btn-sm" onclick="resetFormForNew()">
+            <i class="fa-solid fa-plus"></i> Data Baru
+          </button>
+        </div>
+        <div class="form-group">
+          <label for="selectExistingPerwakilan">Pilih perwakilan yang sudah terdaftar untuk mengedit sewaktu-waktu:</label>
+          <select id="selectExistingPerwakilan" onchange="loadSelectedPerwakilan(this.value)">
+            <option value="">-- Tambah Perwakilan Baru --</option>
+          </select>
+        </div>
+        <div id="lodgingBanner" class="lodging-banner">
+          <strong><i class="fa-solid fa-bed"></i> Penempatan Penginapan dari Admin:</strong>
+          <div id="lodgingBannerText" style="margin-top:4px;"></div>
+        </div>
+      </div>
+
+      <form id="formPerwakilan" onsubmit="handleSavePerwakilan(event)">
+        <input type="hidden" id="entryId" />
+
+        <div class="card">
+          <div class="card-header"><div class="card-title"><span class="step-badge">1–3</span> Identitas Perwakilan &amp; Koordinator</div></div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="namaPerwakilan">1. Nama Perwakilan *</label>
+              <input type="text" id="namaPerwakilan" required placeholder="Contoh: Perwakilan Sukoharjo" />
+            </div>
+            <div class="form-group">
+              <label for="namaKoordinator">2. Nama Koordinator *</label>
+              <input type="text" id="namaKoordinator" required placeholder="Nama koordinator" />
+            </div>
+            <div class="form-group">
+              <label for="noWa">3. Nomor WA Koordinator *</label>
+              <input type="tel" id="noWa" required placeholder="Contoh: 081234567890" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title"><span class="step-badge">4</span> Jumlah Rombongan</div></div>
+          <div class="grid-4">
+            <div class="form-group"><label for="pesertaPutra">Peserta Putra</label><input type="number" id="pesertaPutra" min="0" value="0" oninput="recalcTotals()" /></div>
+            <div class="form-group"><label for="pesertaPutri">Peserta Putri</label><input type="number" id="pesertaPutri" min="0" value="0" oninput="recalcTotals()" /></div>
+            <div class="form-group"><label for="pendampingPutra">Pendamping Putra</label><input type="number" id="pendampingPutra" min="0" value="0" oninput="recalcTotals()" /></div>
+            <div class="form-group"><label for="pendampingPutri">Pendamping Putri</label><input type="number" id="pendampingPutri" min="0" value="0" oninput="recalcTotals()" /></div>
+          </div>
+          <div class="summary-strip">
+            <span>Total Rombongan: <strong id="totalRombonganText">0 orang</strong></span>
+            <span class="hint" id="rincianRombonganHint">Peserta: 0 | Pendamping: 0</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title"><span class="step-badge">5</span> Armada yang Digunakan</div></div>
+          <div class="grid-4">
+            <div class="form-group"><label for="armadaMotor">Sepeda Motor</label><input type="number" id="armadaMotor" min="0" value="0" oninput="recalcTotals()" /></div>
+            <div class="form-group"><label for="armadaMobil">Mobil Pribadi</label><input type="number" id="armadaMobil" min="0" value="0" oninput="recalcTotals()" /></div>
+            <div class="form-group"><label for="armadaMinibus">Minibus / Elf</label><input type="number" id="armadaMinibus" min="0" value="0" oninput="recalcTotals()" /></div>
+            <div class="form-group"><label for="armadaBis">Bis Besar</label><input type="number" id="armadaBis" min="0" value="0" oninput="recalcTotals()" /></div>
+          </div>
+          <div class="summary-strip">
+            <span>Total Armada: <strong id="totalArmadaText">0 unit</strong></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title"><span class="step-badge">6</span> Menginap atau Tidak?</div></div>
+          <div class="form-group">
+            <label for="statusMenginap">Status Menginap</label>
+            <select id="statusMenginap" onchange="toggleMenginapBox()">
+              <option value="Tidak">Tidak</option>
+              <option value="Ya">Ya (Menginap)</option>
+            </select>
+          </div>
+          <div id="menginapBox" class="conditional-box">
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="estimasiTiba">Estimasi Kedatangan (Hari, Tanggal &amp; Waktu)</label>
+                <input type="text" id="estimasiTiba" placeholder="Contoh: Jumat, 11 Des 2026 pukul 14.00 WIB" />
+              </div>
+              <div class="form-group">
+                <label for="estimasiPulang">Estimasi Kepulangan (Hari, Tanggal &amp; Waktu)</label>
+                <input type="text" id="estimasiPulang" placeholder="Contoh: Ahad, 13 Des 2026 pukul 11.00 WIB" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title"><span class="step-badge">7</span> Mengikuti Diklat Ath Thohari atau Tidak?</div></div>
+          <div class="form-group">
+            <label for="statusDiklat">Status Diklat Ath Thohari</label>
+            <select id="statusDiklat" onchange="toggleDiklatBox()">
+              <option value="Tidak">Tidak</option>
+              <option value="Ya">Ya (Mengikuti)</option>
+            </select>
+          </div>
+          <div id="diklatBox" class="conditional-box">
+            <div class="grid-2">
+              <div class="form-group"><label for="diklatPutra">Peserta Diklat Putra</label><input type="number" id="diklatPutra" min="0" value="0" oninput="recalcTotals()" /></div>
+              <div class="form-group"><label for="diklatPutri">Peserta Diklat Putri</label><input type="number" id="diklatPutri" min="0" value="0" oninput="recalcTotals()" /></div>
+            </div>
+            <div class="summary-strip">
+              <span>Total Peserta Diklat: <strong id="totalDiklatText">0 orang</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-soft" onclick="resetFormForNew()">Reset</button>
+          <button type="submit" id="btnSubmitPerwakilan" class="btn btn-primary">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Simpan / Perbarui Data
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section id="panel-admin" class="panel">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Perwakilan</div><div class="stat-value" id="statPerwakilan">0</div><div class="stat-sub">Total terdaftar</div></div>
+        <div class="stat-card"><div class="stat-label">Total Rombongan</div><div class="stat-value" id="statRombongan">0</div><div class="stat-sub" id="statRombonganSub">Pa: 0 | Pi: 0</div></div>
+        <div class="stat-card"><div class="stat-label">Total Armada</div><div class="stat-value" id="statArmada">0</div><div class="stat-sub" id="statArmadaSub">Mtr 0 • Mbl 0 • Elf 0 • Bis 0</div></div>
+        <div class="stat-card"><div class="stat-label">Menginap</div><div class="stat-value" id="statMenginap">0</div><div class="stat-sub" id="statMenginapSub">0 belum ditempatkan</div></div>
+        <div class="stat-card"><div class="stat-label">Diklat Ath Thohari</div><div class="stat-value" id="statDiklat">0</div><div class="stat-sub" id="statDiklatSub">Pa: 0 | Pi: 0</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><i class="fa-solid fa-bed"></i> Keputusan Penempatan Penginapan</div>
+          <button type="button" class="btn btn-soft btn-sm" onclick="exportCsv()"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="adminSelectPerwakilan">Pilih Perwakilan Menginap</label>
+            <select id="adminSelectPerwakilan" onchange="loadAdminLodgingForm()">
+              <option value="">-- Pilih Perwakilan --</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="adminLokasiPenginapan">Lokasi Penginapan (Gedung / Kamar)</label>
+            <input type="text" id="adminLokasiPenginapan" placeholder="Contoh: Gedung Putra Lt. 1" />
+          </div>
+        </div>
+        <div class="form-group" style="margin-top:12px;">
+          <label for="adminCatatan">Catatan Admin</label>
+          <input type="text" id="adminCatatan" placeholder="Catatan tambahan untuk perwakilan" />
+        </div>
+        <div style="margin-top:12px; display:flex; justify-content:flex-end;">
+          <button type="button" class="btn btn-accent" onclick="saveAdminLodging()">
+            <i class="fa-solid fa-check"></i> Simpan Keputusan Penginapan
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title"><i class="fa-solid fa-table-list"></i> Rekap Seluruh Perwakilan</div></div>
+        <div class="filter-bar">
+          <input type="search" id="searchInput" placeholder="Cari perwakilan / koordinator..." oninput="renderAdminTable()" />
+          <select id="filterMenginap" onchange="renderAdminTable()">
+            <option value="ALL">Semua Status Inap</option>
+            <option value="YA">Menginap (Semua)</option>
+            <option value="BELUM_DITEMPATKAN">Menginap (Belum Ditempatkan)</option>
+            <option value="SUDAH_DITEMPATKAN">Menginap (Sudah Ditempatkan)</option>
+            <option value="TIDAK">Tidak Menginap</option>
+          </select>
+          <select id="filterDiklat" onchange="renderAdminTable()">
+            <option value="ALL">Semua Status Diklat</option>
+            <option value="Ya">Ikut Diklat</option>
+            <option value="Tidak">Tidak Ikut Diklat</option>
+          </select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Perwakilan</th>
+                <th>Rombongan</th>
+                <th>Armada</th>
+                <th>Menginap &amp; Jadwal</th>
+                <th>Diklat</th>
+                <th>Lokasi Inap</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx4qmDyiMtole_nGzep3Y5ujYev7xmpVYSoS14A6pUvoLHKY5boPvrl9f8hwp-jBRvB/exec';
+    let dataset = [];
+    let isSubmitting = false;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    function setSyncStatus(text, warn = false) {
+      const el = document.getElementById('syncPill');
+      el.className = warn ? 'sync-pill warn' : 'sync-pill';
+      el.innerHTML = `<i class="fa-solid fa-circle-dot"></i> ${text}`;
+    }
+
+    function switchDoor(door) {
+      document.getElementById('btnDoorPerwakilan').classList.toggle('active', door === 'perwakilan');
+      document.getElementById('btnDoorAdmin').classList.toggle('active', door === 'admin');
+      document.getElementById('panel-perwakilan').classList.toggle('active', door === 'perwakilan');
+      document.getElementById('panel-admin').classList.toggle('active', door === 'admin');
+      if (door === 'admin') {
+        renderAdminStats();
+        renderAdminTable();
+        populateAdminLodgingSelect();
+      }
+    }
+
+    function toggleMenginapBox() {
+      document.getElementById('menginapBox').classList.toggle('show', document.getElementById('statusMenginap').value === 'Ya');
+    }
+
+    function toggleDiklatBox() {
+      document.getElementById('diklatBox').classList.toggle('show', document.getElementById('statusDiklat').value === 'Ya');
+    }
+
+    function num(id) {
+      return Math.max(0, parseInt(document.getElementById(id).value, 10) || 0);
+    }
+
+    function recalcTotals() {
+      const pPa = num('pesertaPutra'), pPi = num('pesertaPutri');
+      const dPa = num('pendampingPutra'), dPi = num('pendampingPutri');
+      document.getElementById('totalRombonganText').textContent = `${pPa + pPi + dPa + dPi} orang`;
+      document.getElementById('rincianRombonganHint').textContent = `Peserta: ${pPa + pPi} | Pendamping: ${dPa + dPi}`;
+      document.getElementById('totalArmadaText').textContent = `${num('armadaMotor') + num('armadaMobil') + num('armadaMinibus') + num('armadaBis')} unit`;
+      document.getElementById('totalDiklatText').textContent = `${num('diklatPutra') + num('diklatPutri')} orang`;
+    }
+
+    function resetFormForNew() {
+      document.getElementById('formPerwakilan').reset();
+      document.getElementById('entryId').value = '';
+      document.getElementById('selectExistingPerwakilan').value = '';
+      document.getElementById('lodgingBanner').classList.remove('show');
+      toggleMenginapBox();
+      toggleDiklatBox();
+      recalcTotals();
+    }
+
+    function populatePerwakilanDropdown() {
+      const sel = document.getElementById('selectExistingPerwakilan');
+      const prev = sel.value;
+      sel.innerHTML = '<option value="">-- Tambah Perwakilan Baru --</option>';
+      dataset.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item.namaPerwakilan;
+        opt.textContent = `${item.namaPerwakilan} (${item.namaKoordinator || '-'})`;
+        sel.appendChild(opt);
+      });
+      if (prev && dataset.some(d => d.namaPerwakilan === prev)) sel.value = prev;
+    }
+
+    function loadSelectedPerwakilan(nama) {
+      if (!nama) return resetFormForNew();
+      const d = dataset.find(item => item.namaPerwakilan === nama);
+      if (!d) return;
+
+      document.getElementById('entryId').value = d.id || '';
+      document.getElementById('namaPerwakilan').value = d.namaPerwakilan || '';
+      document.getElementById('namaKoordinator').value = d.namaKoordinator || '';
+      document.getElementById('noWa').value = d.noWa || '';
+      document.getElementById('pesertaPutra').value = Number(d.pesertaPutra || 0);
+      document.getElementById('pesertaPutri').value = Number(d.pesertaPutri || 0);
+      document.getElementById('pendampingPutra').value = Number(d.pendampingPutra || 0);
+      document.getElementById('pendampingPutri').value = Number(d.pendampingPutri || 0);
+      document.getElementById('armadaMotor').value = Number(d.motor || 0);
+      document.getElementById('armadaMobil').value = Number(d.mobil || 0);
+      document.getElementById('armadaMinibus').value = Number(d.minibus || 0);
+      document.getElementById('armadaBis').value = Number(d.bisBesar || 0);
+      document.getElementById('statusMenginap').value = d.menginap === 'Ya' ? 'Ya' : 'Tidak';
+      document.getElementById('estimasiTiba').value = d.estimasiTiba || '';
+      document.getElementById('estimasiPulang').value = d.estimasiPulang || '';
+      document.getElementById('statusDiklat').value = d.ikutDiklat === 'Ya' ? 'Ya' : 'Tidak';
+      document.getElementById('diklatPutra').value = Number(d.diklatPutra || 0);
+      document.getElementById('diklatPutri').value = Number(d.diklatPutri || 0);
+
+      toggleMenginapBox();
+      toggleDiklatBox();
+      recalcTotals();
+
+      const banner = document.getElementById('lodgingBanner');
+      const text = document.getElementById('lodgingBannerText');
+      if (d.menginap === 'Ya') {
+        banner.classList.add('show');
+        text.innerHTML = d.lokasiPenginapan
+          ? `Lokasi: <strong>${esc(d.lokasiPenginapan)}</strong>${d.catatanAdmin ? ` — ${esc(d.catatanAdmin)}` : ''}`
+          : 'Menunggu penempatan dari Admin.';
+      } else {
+        banner.classList.remove('show');
+      }
+    }
+
+    async function fetchFromCloud(notify = false) {
+      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('MASUKKAN_WEB_APP_URL')) {
+        setSyncStatus('URL belum diisi', true);
+        if (notify) showToast('Isi APPS_SCRIPT_URL dulu di kode.');
+        return;
+      }
+      setSyncStatus('Sinkron...');
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, { cache: 'no-store' });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error);
+        dataset = Array.isArray(json.data) ? json.data : [];
+        setSyncStatus(`Realtime • ${dataset.length} data`);
+        populatePerwakilanDropdown();
+        renderAdminStats();
+        renderAdminTable();
+        populateAdminLodgingSelect();
+        if (notify) showToast('Data diperbarui.');
+      } catch (e) {
+        setSyncStatus('Gagal sinkron', true);
+        if (notify) showToast(e.message);
+      }
+    }
+
+    async function postToCloud(payload) {
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error);
+      return json;
+    }
+
+    async function handleSavePerwakilan(e) {
+      e.preventDefault();
+      if (isSubmitting) return;
+      isSubmitting = true;
+      const btn = document.getElementById('btnSubmitPerwakilan');
+      btn.disabled = true;
+
+      const isMenginap = document.getElementById('statusMenginap').value === 'Ya';
+      const isDiklat = document.getElementById('statusDiklat').value === 'Ya';
+      const namaPerwakilan = document.getElementById('namaPerwakilan').value.trim();
+
+      try {
+        await postToCloud({
+          action: 'upsert_representative',
+          data: {
+            id: document.getElementById('entryId').value || undefined,
+            namaPerwakilan,
+            namaKoordinator: document.getElementById('namaKoordinator').value.trim(),
+            noWa: document.getElementById('noWa').value.trim(),
+            pesertaPutra: num('pesertaPutra'),
+            pesertaPutri: num('pesertaPutri'),
+            pendampingPutra: num('pendampingPutra'),
+            pendampingPutri: num('pendampingPutri'),
+            motor: num('armadaMotor'),
+            mobil: num('armadaMobil'),
+            minibus: num('armadaMinibus'),
+            bisBesar: num('armadaBis'),
+            menginap: isMenginap ? 'Ya' : 'Tidak',
+            estimasiTiba: isMenginap ? document.getElementById('estimasiTiba').value.trim() : '',
+            estimasiPulang: isMenginap ? document.getElementById('estimasiPulang').value.trim() : '',
+            ikutDiklat: isDiklat ? 'Ya' : 'Tidak',
+            diklatPutra: isDiklat ? num('diklatPutra') : 0,
+            diklatPutri: isDiklat ? num('diklatPutri') : 0
+          }
+        });
+        await fetchFromCloud(false);
+        document.getElementById('selectExistingPerwakilan').value = namaPerwakilan;
+        loadSelectedPerwakilan(namaPerwakilan);
+        showToast('Tersimpan realtime.');
+      } catch (err) {
+        showToast(`Gagal simpan: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        isSubmitting = false;
+      }
+    }
+
+    function populateAdminLodgingSelect() {
+      const sel = document.getElementById('adminSelectPerwakilan');
+      const prev = sel.value;
+      const list = dataset.filter(d => d.menginap === 'Ya');
+      sel.innerHTML = '<option value="">-- Pilih Perwakilan Menginap --</option>';
+      list.forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d.namaPerwakilan;
+        opt.textContent = `${d.namaPerwakilan} ${d.lokasiPenginapan ? `[${d.lokasiPenginapan}]` : '[Belum Ditempatkan]'}`;
+        sel.appendChild(opt);
+      });
+      if (prev && list.some(d => d.namaPerwakilan === prev)) sel.value = prev;
+    }
+
+    function loadAdminLodgingForm() {
+      const nama = document.getElementById('adminSelectPerwakilan').value;
+      const d = dataset.find(item => item.namaPerwakilan === nama);
+      document.getElementById('adminLokasiPenginapan').value = d ? (d.lokasiPenginapan || '') : '';
+      document.getElementById('adminCatatan').value = d ? (d.catatanAdmin || '') : '';
+    }
+
+    async function saveAdminLodging() {
+      const nama = document.getElementById('adminSelectPerwakilan').value;
+      if (!nama) return showToast('Pilih perwakilan dulu.');
+      try {
+        await postToCloud({
+          action: 'assign_lodging',
+          namaPerwakilan: nama,
+          lokasiPenginapan: document.getElementById('adminLokasiPenginapan').value.trim(),
+          catatanAdmin: document.getElementById('adminCatatan').value.trim()
+        });
+        await fetchFromCloud(false);
+        showToast('Penempatan penginapan disimpan.');
+      } catch (e) {
+        showToast(e.message);
+      }
+    }
+
+    function quickSelectLodging(nama) {
+      document.getElementById('adminSelectPerwakilan').value = nama;
+      loadAdminLodgingForm();
+      document.getElementById('adminLokasiPenginapan').focus();
+    }
+
+    async function deletePerwakilan(nama) {
+      if (!confirm(`Hapus "${nama}"?`)) return;
+      try {
+        await postToCloud({ action: 'delete_entry', namaPerwakilan: nama });
+        await fetchFromCloud(false);
+        showToast('Data dihapus.');
+      } catch (e) {
+        showToast(e.message);
+      }
+    }
+
+    function renderAdminStats() {
+      let pa = 0, pi = 0, romb = 0, mtr = 0, mbl = 0, elf = 0, bis = 0, inap = 0, belumInap = 0, dPa = 0, dPi = 0;
+      dataset.forEach(d => {
+        const pPa = Number(d.pesertaPutra || 0), pPi = Number(d.pesertaPutri || 0);
+        const d1 = Number(d.pendampingPutra || 0), d2 = Number(d.pendampingPutri || 0);
+        pa += pPa + d1; pi += pPi + d2; romb += pPa + pPi + d1 + d2;
+        mtr += Number(d.motor || 0); mbl += Number(d.mobil || 0); elf += Number(d.minibus || 0); bis += Number(d.bisBesar || 0);
+        if (d.menginap === 'Ya') {
+          inap++;
+          if (!String(d.lokasiPenginapan || '').trim()) belumInap++;
+        }
+        if (d.ikutDiklat === 'Ya') {
+          dPa += Number(d.diklatPutra || 0); dPi += Number(d.diklatPutri || 0);
+        }
+      });
+      document.getElementById('statPerwakilan').textContent = dataset.length;
+      document.getElementById('statRombongan').textContent = romb;
+      document.getElementById('statRombonganSub').textContent = `Pa: ${pa} | Pi: ${pi}`;
+      document.getElementById('statArmada').textContent = mtr + mbl + elf + bis;
+      document.getElementById('statArmadaSub').textContent = `Mtr ${mtr} • Mbl ${mbl} • Elf ${elf} • Bis ${bis}`;
+      document.getElementById('statMenginap').textContent = inap;
+      document.getElementById('statMenginapSub').textContent = `${belumInap} belum ditempatkan`;
+      document.getElementById('statDiklat').textContent = dPa + dPi;
+      document.getElementById('statDiklatSub').textContent = `Pa: ${dPa} | Pi: ${dPi}`;
+    }
+
+    function renderAdminTable() {
+      const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+      const fInap = document.getElementById('filterMenginap').value;
+      const fDiklat = document.getElementById('filterDiklat').value;
+
+      const list = dataset.filter(d => {
+        if (q && !`${d.namaPerwakilan} ${d.namaKoordinator} ${d.noWa}`.toLowerCase().includes(q)) return false;
+        const hasLokasi = Boolean(String(d.lokasiPenginapan || '').trim());
+        if (fInap === 'YA' && d.menginap !== 'Ya') return false;
+        if (fInap === 'TIDAK' && d.menginap === 'Ya') return false;
+        if (fInap === 'BELUM_DITEMPATKAN' && !(d.menginap === 'Ya' && !hasLokasi)) return false;
+        if (fInap === 'SUDAH_DITEMPATKAN' && !(d.menginap === 'Ya' && hasLokasi)) return false;
+        if (fDiklat !== 'ALL' && (d.ikutDiklat || 'Tidak') !== fDiklat) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('adminTableBody');
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#64748b;padding:18px;">Belum ada data.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map(d => {
+        const pPa = Number(d.pesertaPutra || 0), pPi = Number(d.pesertaPutri || 0);
+        const d1 = Number(d.pendampingPutra || 0), d2 = Number(d.pendampingPutri || 0);
+        const armada = [];
+        if (Number(d.motor)) armada.push(`Motor ${d.motor}`);
+        if (Number(d.mobil)) armada.push(`Mobil ${d.mobil}`);
+        if (Number(d.minibus)) armada.push(`Minibus/Elf ${d.minibus}`);
+        if (Number(d.bisBesar)) armada.push(`Bis ${d.bisBesar}`);
+
+        return `
+          <tr>
+            <td><strong>${esc(d.namaPerwakilan)}</strong><br/>${esc(d.namaKoordinator || '-')}<br/><span style="font-size:0.78rem;color:#0f766e;">${esc(d.noWa || '-')}</span></td>
+            <td><strong>${pPa + pPi + d1 + d2} org</strong><br/><span style="font-size:0.78rem;">Pes: Pa ${pPa}, Pi ${pPi}<br/>Pend: Pa ${d1}, Pi ${d2}</span></td>
+            <td>${armada.length ? esc(armada.join(', ')) : '-'}</td>
+            <td>${d.menginap === 'Ya' ? `<span class="badge badge-wait">Menginap</span><div style="font-size:0.78rem;margin-top:3px;">Tiba: ${esc(d.estimasiTiba || '-')}<br/>Pulang: ${esc(d.estimasiPulang || '-')}</div>` : '<span class="badge badge-no">Tidak</span>'}</td>
+            <td>${d.ikutDiklat === 'Ya' ? `<span class="badge badge-ok">Ya (${Number(d.diklatPutra || 0) + Number(d.diklatPutri || 0)})</span><div style="font-size:0.78rem;">Pa ${Number(d.diklatPutra || 0)} | Pi ${Number(d.diklatPutri || 0)}</div>` : '<span class="badge badge-no">Tidak</span>'}</td>
+            <td>${d.menginap === 'Ya' ? (d.lokasiPenginapan ? `<span class="badge badge-ok">${esc(d.lokasiPenginapan)}</span>` : '<span class="badge badge-wait">Belum Ditempatkan</span>') : '<span class="badge badge-no">-</span>'}</td>
+            <td style="white-space:nowrap;">
+              ${d.menginap === 'Ya' ? `<button type="button" class="btn btn-soft btn-sm" onclick="quickSelectLodging('${escAttr(d.namaPerwakilan)}')">Atur Inap</button>` : ''}
+              <button type="button" class="btn btn-danger btn-sm" onclick="deletePerwakilan('${escAttr(d.namaPerwakilan)}')">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function exportCsv() {
+      if (!dataset.length) return showToast('Belum ada data.');
+      const headers = ['Nama Perwakilan','Koordinator','No WA','Peserta Putra','Peserta Putri','Pendamping Putra','Pendamping Putri','Motor','Mobil','Minibus/Elf','Bis Besar','Menginap','Estimasi Tiba','Estimasi Pulang','Ikut Diklat','Diklat Putra','Diklat Putri','Lokasi Penginapan','Catatan Admin','Update'];
+      const rows = dataset.map(d => [d.namaPerwakilan,d.namaKoordinator,d.noWa,d.pesertaPutra||0,d.pesertaPutri||0,d.pendampingPutra||0,d.pendampingPutri||0,d.motor||0,d.mobil||0,d.minibus||0,d.bisBesar||0,d.menginap||'Tidak',d.estimasiTiba||'',d.estimasiPulang||'',d.ikutDiklat||'Tidak',d.diklatPutra||0,d.diklatPutri||0,d.lokasiPenginapan||'',d.catatanAdmin||'',d.updatedAt||'']);
+      const csv = [headers, ...rows].map(r => r.map(c => `"${String(c ?? '').replaceAll('"', '""')}"`).join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = 'pendataan_al_khusna.csv';
+      a.click();
+    }
+
+    function esc(s) { return String(s ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'); }
+    function escAttr(s) { return String(s ?? '').replaceAll("'", "\\'").replaceAll('"', '&quot;'); }
+
+    recalcTotals();
+    fetchFromCloud(false);
+    setInterval(() => { if (!isSubmitting) fetchFromCloud(false); }, 30000);
+  </script>
+</body>
+</html>
